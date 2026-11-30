@@ -26,3 +26,11 @@
 .network-logo { width: 5.5rem; height: 5.5rem; margin-bottom: .75rem; object-fit: contain; border: 1px solid var(--line); }
 @media (max-width: 900px) { .release-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 520px) { .release-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.video-section{background:linear-gradient(120deg,#080808,#130b09)}
+.video-section .section-heading>p:last-child{color:var(--steel)}
+.video-frame{position:relative;width:100%;max-width:1120px;aspect-ratio:16/9;background:#000;border:1px solid var(--line)}
+.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video-meta{display:flex;flex-wrap:wrap;gap:.6rem 2.5rem;margin-top:1.4rem;color:var(--steel);font:700 .68rem monospace;letter-spacing:.08em;text-transform:uppercase}
+.video-meta strong{color:var(--paper)}
+@media(max-width:560px){.video-meta{font-size:.62rem}}

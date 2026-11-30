@@ -253,3 +253,19 @@
     });
   });
 })();
+(() => {
+  'use strict';
+  const el = document.getElementById('red-nose-views');
+  if (!el) return;
+  fetch('/videos/red-nose-platter.json', { cache: 'no-store' })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      if (!d) return;
+      if (d.status === 'live' && typeof d.views === 'number') {
+        el.textContent = d.views.toLocaleString('en-US') + ' views';
+      } else if (d.status === 'premiere') {
+        el.textContent = 'Premiering today at 12:00 PM · ' + (d.waiting || 1) + ' waiting';
+      }
+    })
+    .catch(() => {});
+})();
