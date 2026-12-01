@@ -3,13 +3,12 @@
  *
  * Loads BEFORE app.js (see index.html script order). Two jobs:
  *
- * 1. LIVE API DETECTION. Probe, in order: ?api=<url> query param,
- *    localStorage 'bheard.apiBase', then same-origin '/api/config'.
- *    The first base that answers GET <base>/api/config with JSON wins and
- *    the page runs LIVE against the Dell API. Otherwise the page runs in
- *    DEMO mode against the in-memory demo store below. A tunnel URL is
- *    NEVER hardcoded — tunnel URLs rotate; the owner pastes the current
- *    one into the banner form and it lives only in localStorage.
+ * 1. LIVE API DETECTION. Probe only a manually saved HTTPS API origin
+ *    from localStorage 'bheard.apiBase', then same-origin '/api/config'.
+ *    URL query parameters never select a network origin. A saved origin
+ *    must be HTTPS, root-only, and contain no credentials, query, or
+ *    fragment. The owner must paste a trusted endpoint into the banner
+ *    form; otherwise the page remains in DEMO mode.
  *
  *    Known limitation (live mode from GitHub Pages): the Dell API must
  *    allow cross-origin fetch from the Pages origin (CORS) for live mode
@@ -65,12 +64,21 @@
   /* ------------------------------------------------------------------ */
   function candidates() {
     var list = [];
-    var q = null;
-    try { q = new URLSearchParams(window.location.search).get('api'); } catch (e) { q = null; }
-    if (q && /^https?:\/\//.test(q)) list.push(q.replace(/\/+$/, ''));
     var stored = storeGet(LS_KEY);
-    if (stored && /^https?:\/\//.test(stored)) list.push(stored.replace(/\/+$/, ''));
-    list.push(''); // same-origin last
+    if (stored) {
+      try {
+        var parsed = new URL(stored);
+        if (parsed.protocol === 'https:' &&
+            parsed.username === '' &&
+            parsed.password === '' &&
+            parsed.pathname === '/' &&
+            parsed.search === '' &&
+            parsed.hash === '') {
+          list.push(parsed.origin);
+        }
+      } catch (e) { /* Ignore malformed or untrusted stored origins. */ }
+    }
+    list.push(''); // same-origin is always the final fallback
     return list.filter(function (v, i, a) { return a.indexOf(v) === i; });
   }
 
@@ -707,14 +715,18 @@
       e.preventDefault();
       var input = $('#bheard-api-input');
       var status = $('#bheard-connect-status');
-      var value = (input.value || '').trim().replace(/\/+$/, '');
+      var value = input ? (input.value || '').trim() : '';
       if (!value) { storeDel(LS_KEY); window.location.reload(); return; }
-      if (!/^https?:\/\//.test(value)) {
-        if (status) status.textContent = 'Enter a full address starting with https://';
+      var parsed = null;
+      try { parsed = new URL(value); } catch (e) { parsed = null; }
+      if (!parsed || parsed.protocol !== 'https:' ||
+          parsed.username || parsed.password ||
+          parsed.pathname !== '/' || parsed.search || parsed.hash) {
+        if (status) status.textContent = 'Use a trusted HTTPS origin only (for example, https://api.example.com). Do not include credentials, a path, query, or fragment.';
         return;
       }
-      storeSet(LS_KEY, value);
-      if (status) status.textContent = 'Saved — reloading to connect…';
+      storeSet(LS_KEY, parsed.origin);
+      if (status) status.textContent = 'Saved trusted HTTPS origin — reloading to connect…';
       window.location.reload();
     });
     var demoBtn = $('#bheard-demo-btn');
