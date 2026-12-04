@@ -25,12 +25,12 @@ the live Dell API when the tunnel is live.
   (`demo_alice@example.invalid`, any password). Votes, follows, posts,
   comments, uploads, profile edits and hide/unhide all work against an
   in-memory demo store. Nothing leaves the browser.
-- **Live mode:** the shim probes, in order, `?api=<url>`, localStorage
-  `bheard.apiBase`, then same-origin `/api/config`. First base that
-  answers JSON wins. No tunnel URL is hardcoded anywhere — tunnel URLs
-  rotate; the owner pastes the current one into the banner form and it
-  lives only in localStorage. If no base answers, the page falls back
-  to demo data.
+- **Live mode:** the shim probes only a manually saved HTTPS API origin
+  in localStorage `bheard.apiBase`, then same-origin `/api/config`.
+  URL query parameters never select a network origin. Saved values must
+  be root-only HTTPS origins with no credentials, query, or fragment.
+  The owner must paste an endpoint they control into the banner form.
+  If no trusted base answers, the page falls back to demo data.
 - **Radio:** demo mode plays the sample tracks as a playlist; live mode
   plays `config.radio_url` when the Dell publishes one, otherwise it
   says the stream engine is still in progress. No stream URL invented.
